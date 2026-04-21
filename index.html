@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoCart</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    background:#0f172a;
+    color:white;
+    font-family:'Segoe UI';
+}
+
+/* NAVBAR */
+.navbar{ background:#020617; }
+.logo{ font-size:24px; color:#22c55e; font-weight:bold; }
+
+/* HERO */
+.hero{
+    height:200px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background:linear-gradient(135deg,#1e293b,#020617);
+}
+
+/* PRODUCT CARD */
+.card{
+    border-radius:15px;
+    overflow:hidden;
+    transition:0.3s;
+}
+.card:hover{ transform:translateY(-8px); }
+
+/* IMAGE REPLACEMENT */
+.fake-img{
+    height:200px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:40px;
+    color:white;
+    font-weight:bold;
+}
+
+/* COLORS */
+.tech{ background:linear-gradient(45deg,#2563eb,#06b6d4); }
+.fashion{ background:linear-gradient(45deg,#ec4899,#f43f5e); }
+.home{ background:linear-gradient(45deg,#22c55e,#84cc16); }
+
+/* CART */
+.cart{
+    position:fixed;
+    right:-380px;
+    top:0;
+    width:350px;
+    height:100%;
+    background:white;
+    color:black;
+    padding:20px;
+    transition:0.4s;
+}
+.cart.active{ right:0; }
+
+.btn-main{
+    background:#22c55e;
+    color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar p-3">
+<div class="container-fluid">
+<div class="logo">NEOCART</div>
+
+<input id="search" class="form-control w-50" placeholder="Search products...">
+
+<button class="btn btn-outline-light" onclick="toggleCart()">
+🛒 (<span id="count">0</span>)
+</button>
+</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero text-center">
+<h2>Modern E-Commerce UI</h2>
+<p>No Image Errors ✅</p>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container mt-4">
+<div class="row" id="products"></div>
+</div>
+
+<!-- CART -->
+<div class="cart" id="cartBox">
+<h4>Cart</h4>
+<div id="cartItems"></div>
+<hr>
+<h5>Total ₹<span id="total">0</span></h5>
+<button class="btn btn-success w-100" onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+
+const products = [
+{ name:"iPhone", price:70000, cat:"tech", icon:"📱" },
+{ name:"Laptop", price:85000, cat:"tech", icon:"💻" },
+{ name:"Headphones", price:3000, cat:"tech", icon:"🎧" },
+
+{ name:"T-Shirt", price:999, cat:"fashion", icon:"👕" },
+{ name:"Shoes", price:2500, cat:"fashion", icon:"👟" },
+
+{ name:"Sofa", price:20000, cat:"home", icon:"🛋️" },
+{ name:"Lamp", price:1500, cat:"home", icon:"💡" }
+];
+
+let cart=[];
+
+/* SHOW PRODUCTS */
+function showProducts(data){
+let html="";
+data.forEach((p,i)=>{
+html+=`
+<div class="col-md-3 mb-4">
+<div class="card bg-white text-dark p-2 text-center">
+<div class="fake-img ${p.cat}">${p.icon}</div>
+<h5>${p.name}</h5>
+<p>₹${p.price}</p>
+<button class="btn btn-main w-100" onclick="add(${i})">Add to Cart</button>
+</div>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+showProducts(products);
+
+/* CART */
+function add(i){
+let item=products[i];
+let exist=cart.find(p=>p.name===item.name);
+if(exist) exist.qty++;
+else cart.push({...item,qty:1});
+updateCart();
+}
+
+function updateCart(){
+let html=""; let total=0;
+cart.forEach((c,i)=>{
+total+=c.price*c.qty;
+html+=`
+<div class="d-flex justify-content-between mb-2">
+<span>${c.name} (${c.qty})</span>
+<button onclick="removeItem(${i})">❌</button>
+</div>`;
+});
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+document.getElementById("count").innerText=cart.length;
+}
+
+function removeItem(i){
+cart.splice(i,1);
+updateCart();
+}
+
+function toggleCart(){
+document.getElementById("cartBox").classList.toggle("active");
+}
+
+/* SEARCH */
+document.getElementById("search").addEventListener("keyup",function(){
+let val=this.value.toLowerCase();
+showProducts(products.filter(p=>p.name.toLowerCase().includes(val)));
+});
+
+/* CHECKOUT */
+function checkout(){
+alert("Order placed successfully ✅");
+cart=[];
+updateCart();
+}
+
+</script>
+
+</body>
+</html>
